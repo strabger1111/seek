@@ -1,0 +1,678 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>招投标信息聚合工具</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: #f0f2f5;
+            color: #1a1a2e;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .header h1 {
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        .header p {
+            font-size: 13px;
+            opacity: 0.7;
+            margin-top: 4px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #1a1a2e;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+        .input-group textarea {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 60px;
+            transition: border-color 0.2s;
+        }
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #4361ee;
+        }
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .btn-primary {
+            background: #4361ee;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #3a56d4;
+            transform: translateY(-1px);
+        }
+        .btn-primary:disabled {
+            background: #a0b0f0;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 12px;
+            border-radius: 4px;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #4361ee;
+            color: #4361ee;
+        }
+        .btn-outline:hover {
+            background: #f0f4ff;
+        }
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .example-tag {
+            padding: 5px 12px;
+            background: #f0f4ff;
+            border: 1px solid #d0d8f0;
+            border-radius: 16px;
+            font-size: 12px;
+            color: #4361ee;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .example-tag:hover {
+            background: #4361ee;
+            color: white;
+            border-color: #4361ee;
+        }
+
+        .result-area {
+            margin-top: 16px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+        }
+        .spinner {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            border: 3px solid #e0e0e0;
+            border-top-color: #4361ee;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 10px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .parse-result {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            display: none;
+        }
+        .parse-result.show { display: block; }
+        .parse-result table { width: 100%; border-collapse: collapse; }
+        .parse-result td {
+            padding: 6px 10px;
+            font-size: 13px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .parse-result td:first-child {
+            font-weight: 600;
+            color: #666;
+            width: 90px;
+        }
+        .parse-result .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .parse-result .tag.freq {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        .parse-result .tag.instant {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .items-list { margin-top: 8px; }
+        .bid-item {
+            border: 1px solid #eef0f4;
+            border-radius: 6px;
+            padding: 14px;
+            margin-bottom: 10px;
+            transition: border-color 0.2s;
+        }
+        .bid-item:hover {
+            border-color: #c0c8e0;
+        }
+        .bid-item h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #1a1a2e;
+        }
+        .bid-item .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 6px;
+        }
+        .bid-item .meta span {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .bid-item .source-badge {
+            display: inline-block;
+            padding: 1px 6px;
+            background: #e8f0fe;
+            color: #4361ee;
+            border-radius: 3px;
+            font-size: 11px;
+        }
+        .bid-item .content-preview {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.6;
+            margin-top: 6px;
+            max-height: 60px;
+            overflow: hidden;
+            position: relative;
+        }
+        .bid-item .content-preview:after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 20px;
+            background: linear-gradient(transparent, white);
+        }
+
+        .summary-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 18px;
+            background: #f0f7ff;
+            border: 1px solid #d0e4ff;
+            border-radius: 6px;
+            margin-bottom: 14px;
+        }
+        .summary-bar .stat {
+            font-size: 14px;
+        }
+        .summary-bar .stat strong {
+            font-size: 20px;
+            color: #4361ee;
+        }
+        .summary-bar .download-btn {
+            margin-left: auto;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 16px;
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #888;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+        }
+        .tab.active {
+            color: #4361ee;
+            border-bottom-color: #4361ee;
+        }
+        .tab:hover { color: #4361ee; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            border: 1px solid #eef0f4;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+        .task-item .task-info { flex: 1; }
+        .task-item .task-query {
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .task-item .task-meta {
+            font-size: 12px;
+            color: #888;
+            margin-top: 3px;
+        }
+        .task-item .task-status {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        .task-item .task-status.active {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .task-item .task-status.scheduled {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .file-list { margin-top: 8px; }
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            border: 1px solid #eef0f4;
+            border-radius: 6px;
+            margin-bottom: 6px;
+        }
+        .file-item .file-name {
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .file-item .file-meta {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+        .empty-state svg { width: 60px; height: 60px; margin-bottom: 12px; opacity: 0.4; }
+
+        @media (max-width: 768px) {
+            .input-group { flex-direction: column; }
+            .summary-bar { flex-wrap: wrap; }
+            .examples { gap: 6px; }
+            .example-tag { font-size: 11px; padding: 4px 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-inner">
+            <h1>📋 招投标信息聚合工具</h1>
+            <p>自然语言查询 · 多源抓取 · 智能汇总 · 定时推送</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Query Input -->
+        <div class="card">
+            <div class="card-title">请输入查询内容</div>
+            <div class="input-group">
+                <textarea id="queryInput" placeholder="例如：最近1个月的安徽省区域内的服务器招标信息都有哪些">最近1个月的安徽省区域内的服务器招标信息都有哪些</textarea>
+                <button class="btn btn-primary" id="searchBtn" onclick="executeSearch()">
+                    ▶ 开始查询
+                </button>
+            </div>
+            <div class="examples">
+                <span class="example-tag" onclick="useExample(this)">最近1个月的安徽省区域内的服务器招标信息都有哪些</span>
+                <span class="example-tag" onclick="useExample(this)">2026年4月份上海的充电桩招标信息都有哪些，请汇总后每天9:00发送给我</span>
+                <span class="example-tag" onclick="useExample(this)">最近3个月的上海区域内的充电桩招标信息都有哪些，请汇总后每天9:00发送给我</span>
+                <span class="example-tag" onclick="useExample(this)">2026年4月份北京充电桩相关的招标信息都有哪些</span>
+                <span class="example-tag" onclick="useExample(this)">最近1个月的河南省区域内智慧城市招标信息都有哪些</span>
+            </div>
+        </div>
+
+        <!-- Parse Preview -->
+        <div class="card" id="parseCard" style="display:none;">
+            <div class="card-title">🔍 意图解析结果</div>
+            <div class="parse-result show" id="parseResult"></div>
+        </div>
+
+        <!-- Loading -->
+        <div class="card" id="loadingCard" style="display:none;">
+            <div class="loading">
+                <div class="spinner"></div>
+                <div>
+                    <div id="loadingText">正在解析查询意图...</div>
+                    <div style="font-size:12px;color:#999;margin-top:4px;">系统将完成：意图解析 → 多源抓取 → 清洗去重 → 文档生成</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result -->
+        <div class="card" id="resultCard" style="display:none;">
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('result', this)">📄 查询结果</div>
+                <div class="tab" onclick="switchTab('tasks', this)">📋 定时任务</div>
+                <div class="tab" onclick="switchTab('files', this)">📁 生成文件</div>
+            </div>
+
+            <!-- Result Tab -->
+            <div class="tab-content active" id="tab-result">
+                <div id="resultContent"></div>
+            </div>
+
+            <!-- Tasks Tab -->
+            <div class="tab-content" id="tab-tasks">
+                <div style="margin-bottom:10px;">
+                    <button class="btn btn-sm btn-outline" onclick="loadTasks()">🔄 刷新</button>
+                </div>
+                <div id="tasksContent"></div>
+            </div>
+
+            <!-- Files Tab -->
+            <div class="tab-content" id="tab-files">
+                <div style="margin-bottom:10px;">
+                    <button class="btn btn-sm btn-outline" onclick="loadFiles()">🔄 刷新</button>
+                </div>
+                <div id="filesContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentResult = null;
+
+        function useExample(el) {
+            document.getElementById('queryInput').value = el.textContent;
+        }
+
+        async function executeSearch() {
+            const query = document.getElementById('queryInput').value.trim();
+            if (!query) {
+                alert('请输入查询内容');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loadingCard').style.display = 'block';
+            document.getElementById('parseCard').style.display = 'none';
+            document.getElementById('resultCard').style.display = 'none';
+            document.getElementById('searchBtn').disabled = true;
+            document.getElementById('searchBtn').textContent = '⏳ 查询中...';
+
+            try {
+                // Step 1: Parse intent
+                document.getElementById('loadingText').textContent = '正在解析查询意图...';
+                const parseResp = await fetch('/api/parse', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({query})
+                });
+                const parseData = await parseResp.json();
+
+                if (parseData.success) {
+                    // Show parse result
+                    document.getElementById('parseCard').style.display = 'block';
+                    renderParseResult(parseData.parsed);
+                }
+
+                // Step 2: Execute search
+                document.getElementById('loadingText').textContent = '正在抓取招投标信息...';
+                const searchResp = await fetch('/api/search', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({query, use_mock: true})
+                });
+                const searchData = await searchResp.json();
+
+                // Hide loading, show result
+                document.getElementById('loadingCard').style.display = 'none';
+                document.getElementById('resultCard').style.display = 'block';
+
+                if (searchData.success) {
+                    currentResult = searchData;
+                    renderResult(searchData);
+                    switchTab('result', document.querySelector('.tab'));
+                    // Refresh tasks and files
+                    loadTasks();
+                    loadFiles();
+                } else {
+                    document.getElementById('resultContent').innerHTML = 
+                        `<div class="empty-state"><p>❌ 查询失败：${searchData.error || '未知错误'}</p></div>`;
+                }
+            } catch (err) {
+                document.getElementById('loadingCard').style.display = 'none';
+                document.getElementById('resultCard').style.display = 'block';
+                document.getElementById('resultContent').innerHTML = 
+                    `<div class="empty-state"><p>❌ 网络错误：${err.message}</p></div>`;
+            } finally {
+                document.getElementById('searchBtn').disabled = false;
+                document.getElementById('searchBtn').textContent = '▶ 开始查询';
+            }
+        }
+
+        function renderParseResult(parsed) {
+            const html = `
+                <table>
+                    <tr><td>关键词</td><td><span class="tag">${parsed.keyword}</span></td></tr>
+                    <tr><td>区域</td><td><span class="tag">${parsed.region || '全国'}</span></td></tr>
+                    <tr><td>时间范围</td>
+                        <td>${parsed.time_range_start ? parsed.time_range_start.substring(0,10) + ' 至 ' + parsed.time_range_end.substring(0,10) : '不限'}</td></tr>
+                    <tr><td>执行方式</td>
+                        <td>${parsed.frequency 
+                            ? `<span class="tag freq">📅 定时推送 · ${parsed.frequency} ${parsed.time_point}</span>` 
+                            : '<span class="tag instant">⚡ 立即执行</span>'}</td></tr>
+                </table>`;
+            document.getElementById('parseResult').innerHTML = html;
+        }
+
+        function renderResult(data) {
+            const items = data.items || [];
+            const isScheduled = data.frequency;
+            
+            let html = '';
+
+            // Summary bar
+            html += `<div class="summary-bar">`;
+            html += `<div class="stat">共检索到 <strong>${items.length}</strong> 条相关招投标信息</div>`;
+            html += `<div>关键词: <strong>${data.keyword}</strong></div>`;
+            if (data.region) html += `<div>区域: <strong>${data.region}</strong></div>`;
+            if (isScheduled) {
+                html += `<div class="stat">📅 已设置定时推送：每天 ${data.time_point}</div>`;
+            }
+            if (data.output_file) {
+                const filename = data.output_file.split('\\').pop();
+                html += `<div class="download-btn"><a href="/output/${filename}" class="btn btn-sm btn-primary">📥 下载 Word 文档</a></div>`;
+            }
+            html += `</div>`;
+
+            if (items.length === 0) {
+                html += `<div class="empty-state"><p>未检索到符合条件的招投标信息。</p></div>`;
+            } else {
+                html += `<div class="items-list">`;
+                items.forEach((item, i) => {
+                    html += `<div class="bid-item">`;
+                    html += `<h3>${i + 1}. ${item.title}</h3>`;
+                    html += `<div class="meta">`;
+                    html += `<span>📅 ${item.publish_time || '未知'}</span>`;
+                    html += `<span><span class="source-badge">${item.source}</span></span>`;
+                    if (item.source_url) html += `<span><a href="${item.source_url}" target="_blank" style="color:#4361ee;font-size:12px;">🔗 来源链接</a></span>`;
+                    if (item.attachment_urls && item.attachment_urls.length) {
+                        html += `<span>📎 ${item.attachment_urls.length} 个附件</span>`;
+                    }
+                    html += `</div>`;
+                    if (item.content) {
+                        html += `<div class="content-preview">${item.content.substring(0, 200)}...</div>`;
+                    }
+                    html += `</div>`;
+                });
+                html += `</div>`;
+            }
+
+            document.getElementById('resultContent').innerHTML = html;
+        }
+
+        async function loadTasks() {
+            try {
+                const resp = await fetch('/api/tasks');
+                const data = await resp.json();
+                const tasks = data.tasks || [];
+
+                let html = '';
+                if (tasks.length === 0) {
+                    html = `<div class="empty-state"><p>暂无定时任务</p></div>`;
+                } else {
+                    tasks.forEach(task => {
+                        const isActive = task.status === 'active' && task.frequency;
+                        html += `<div class="task-item">`;
+                        html += `<div class="task-info">`;
+                        html += `<div class="task-query">${task.raw_query.substring(0, 60)}${task.raw_query.length > 60 ? '...' : ''}</div>`;
+                        html += `<div class="task-meta">`;
+                        html += `创建于 ${task.created_at || ''}`;
+                        if (task.frequency) html += ` · 频率: ${task.frequency} ${task.time_point || ''}`;
+                        if (task.last_run) html += ` · 上次执行: ${task.last_run}`;
+                        if (task.history && task.history.length) {
+                            const last = task.history[0];
+                            html += ` · 最近输出: ${last.output_file ? last.output_file.split('\\').pop() : 'N/A'} (${last.item_count}条)`;
+                        }
+                        html += `</div>`;
+                        html += `</div>`;
+                        html += `<div style="display:flex;align-items:center;gap:8px;">`;
+                        html += `<span class="task-status ${isActive ? 'active' : ''}">${isActive ? '✅ 运行中' : '⏹ 已停止'}</span>`;
+                        if (isActive) {
+                            html += `<button class="btn btn-sm btn-danger" onclick="deleteTask(${task.id})">取消</button>`;
+                        }
+                        html += `</div>`;
+                        html += `</div>`;
+                    });
+                }
+                document.getElementById('tasksContent').innerHTML = html;
+            } catch (err) {
+                document.getElementById('tasksContent').innerHTML = `<div class="empty-state"><p>加载失败</p></div>`;
+            }
+        }
+
+        async function deleteTask(taskId) {
+            if (!confirm('确定取消此定时任务？')) return;
+            try {
+                await fetch(`/api/tasks/${taskId}`, {method: 'DELETE'});
+                loadTasks();
+            } catch (err) {
+                alert('删除失败');
+            }
+        }
+
+        async function loadFiles() {
+            try {
+                const resp = await fetch('/api/outputs');
+                const data = await resp.json();
+                const files = data.files || [];
+
+                let html = '';
+                if (files.length === 0) {
+                    html = `<div class="empty-state"><p>暂无生成文件</p></div>`;
+                } else {
+                    files.forEach(f => {
+                        const sizeKB = (f.size / 1024).toFixed(1);
+                        html += `<div class="file-item">`;
+                        html += `<div>`;
+                        html += `<div class="file-name">📄 ${f.name}</div>`;
+                        html += `<div class="file-meta">${f.created} · ${sizeKB} KB</div>`;
+                        html += `</div>`;
+                        html += `<a href="${f.path}" class="btn btn-sm btn-outline" download>📥 下载</a>`;
+                        html += `</div>`;
+                    });
+                }
+                document.getElementById('filesContent').innerHTML = html;
+            } catch (err) {
+                document.getElementById('filesContent').innerHTML = `<div class="empty-state"><p>加载失败</p></div>`;
+            }
+        }
+
+        function switchTab(tabName, el) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('tab-' + tabName).classList.add('active');
+
+            if (tabName === 'tasks') loadTasks();
+            if (tabName === 'files') loadFiles();
+        }
+
+        // Initial load
+        setTimeout(() => {
+            loadTasks();
+            loadFiles();
+        }, 500);
+
+        // Enter key to search
+        document.getElementById('queryInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                executeSearch();
+            }
+        });
+    </script>
+</body>
+</html>
